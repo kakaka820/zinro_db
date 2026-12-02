@@ -1,7 +1,3 @@
-
-
-SheetView
- · TSX
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { api } from '../api'
 import type {
