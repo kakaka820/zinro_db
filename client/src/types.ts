@@ -110,3 +110,13 @@ export type KnightGuard = {
   knight_name: string
   target_name: string | null
 }
+
+// プレイヤーの参加試合（プレイヤーからの逆引き用）
+export type PlayerGame = {
+  id: number                       // 試合ID
+  played_at: string | null
+  result: 'village_win' | 'wolf_win' | 'other' | null
+  notes: string | null
+  participant_number: number | null // その試合での参加者番号
+  role_name: string | null          // その試合での役職（未設定ならnull）
+}
