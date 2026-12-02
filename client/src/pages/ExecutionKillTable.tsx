@@ -9,6 +9,9 @@ type Props = {
   mediumResults: MediumResult[]
   maxDay:        number   // 表示する列数（試合全体の最大日数。閲覧中の日に関わらず固定）
   viewDay:       number   // 現在閲覧中の日（ここまでのデータのみ数字を表示）
+  // 吊り・噛みヘッダーの上に差し込む追加行（紙面風表示の「決戦対象」など）。
+  // cells[i] が (i+1) 日目の列に入る。
+  topRows?:      { label: string; cells: string[] }[]
 }
 
 // ── 三角分割ヘッダーセル ──────────────────────────────────────────
@@ -63,7 +66,7 @@ function TriDiagonalHeader({ dayNumber, execLabel, guardLabel, killLabel }: TriH
 
 // ── メインコンポーネント ──────────────────────────────────────────
 export default function ExecutionKillTable({
-  participants, executions, nightKills, knightGuards, coEvents, mediumResults, maxDay, viewDay,
+  participants, executions, nightKills, knightGuards, coEvents, mediumResults, maxDay, viewDay, topRows,
 }: Props) {
   const getNum = (pid: number | null) =>
     pid == null ? null : participants.find(p => p.id === pid)?.participant_number ?? '?'
@@ -86,6 +89,17 @@ export default function ExecutionKillTable({
     <div style={{ overflowX: 'auto' }}>
       <table style={{ borderCollapse: 'collapse', width: 'auto' }}>
         <thead>
+          {/* 追加行（決戦対象など）：吊り・噛みヘッダーより上に出す */}
+          {topRows?.map(row => (
+            <tr key={row.label}>
+              <th style={{ ...nameCell, fontSize: 11, whiteSpace: 'nowrap', padding: '3px 6px' }}>
+                {row.label}
+              </th>
+              {days.map((d, i) => (
+                <td key={d} style={{ ...rowCell, fontSize: 11 }}>{row.cells[i] ?? ''}</td>
+              ))}
+            </tr>
+          ))}
           <tr>
             <th></th>
             {days.map(d => {

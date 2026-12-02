@@ -1,0 +1,178 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { api } from '../api'
+import type {
+  Participant, Vote, Execution, NightKill, CoEvent, SeerResult, MediumResult, KnightGuard,
+} from '../types'
+import CoStatusTable from './CoStatusTable'
+import ExecutionKillTable from './ExecutionKillTable'
+import VoteMatrix from './VoteMatrixView'
+
+// ── 紙面風表示 ────────────────────────────────────────────────────
+// 記録用紙のように、全日分を一画面にまとめて見るための読み取り専用ビュー。
+//   左：CO状況 → 決戦対象/少数側投票者/2回目決戦 → 吊り・噛み・護衛・霊結果
+//   右：通常投票の履歴（1日目、2日目、…）
+type Props = {
+  gameId:        string
+  participants:  Participant[]
+  executions:    Execution[]
+  nightKills:    NightKill[]
+  coEvents:      CoEvent[]
+  seerResults:   SeerResult[]
+  mediumResults: MediumResult[]
+  knightGuards:  KnightGuard[]
+  isFake:        (co: CoEvent) => boolean
+}
+
+export default function SheetView({
+  gameId, participants, executions, nightKills, coEvents,
+  seerResults, mediumResults, knightGuards, isFake,
+}: Props) {
+  // ── 試合の最終日（列数）─────────────────────────────────────────
+  const maxDay = Math.max(
+    1,
+    ...executions.map(e => e.day_number),
+    ...nightKills.map(n => n.day_number),
+    ...knightGuards.map(g => g.day_number),
+    ...mediumResults.map(r => r.day_number),
+  )
+  const days = Array.from({ length: maxDay }, (_, i) => i + 1)
+
+  // ── 全日分の投票を取得（GameView は選択中の1日分しか持っていないため）────
+  const [votesByDay, setVotesByDay] = useState<Record<number, Vote[]>>({})
+  useEffect(() => {
+    let cancelled = false
+    Promise.all(
+      days.map(d =>
+        api.get<Vote[]>(`/votes/game/${gameId}/day/${d}`).catch(() => [] as Vote[])
+      )
+    ).then(lists => {
+      if (cancelled) return
+      const m: Record<number, Vote[]> = {}
+      days.forEach((d, i) => { m[d] = lists[i] })
+      setVotesByDay(m)
+    })
+    return () => { cancelled = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gameId, maxDay])
+
+  // ── 決選まわりの3行 ─────────────────────────────────────────────
+  const num = (pid: number) =>
+    participants.find(p => p.id === pid)?.participant_number ?? 0
+  const sortNums = (a: number[]) => [...a].sort((x, y) => x - y)
+
+  // 決選の候補者（＝その決選投票で票を受けた人）の番号
+  const candidates = (list: Vote[]) =>
+    sortNums([...new Set(list.map(v => num(v.target_id)))])
+
+  // 少数側投票者：決選で、最多得票ではなかった候補に入れた人の番号。
+  // 最多が同数（さらに決選になるケース）の場合は「少数側」が決まらないので空。
+  // 無効票（is_discard）は数えない。
+  const minorityVoters = (list: Vote[]) => {
+    const valid = list.filter(v => !v.is_discard)
+    const counts = new Map<number, number>()
+    valid.forEach(v => counts.set(v.target_id, (counts.get(v.target_id) ?? 0) + 1))
+    if (counts.size === 0) return []
+    const top = Math.max(...counts.values())
+    const topTargets = [...counts.values()].filter(c => c === top).length
+    if (topTargets > 1) return []
+    return sortNums(valid.filter(v => (counts.get(v.target_id) ?? 0) < top).map(v => num(v.voter_id)))
+  }
+
+  const rowsFor = (pick: (vs: Vote[]) => number[]) =>
+    days.map(d => pick(votesByDay[d] ?? []).join(' '))
+
+  const topRows = [
+    { label: '決戦対象',     cells: rowsFor(vs => candidates(vs.filter(v => v.vote_type === 'runoff'))) },
+    { label: '少数側投票者', cells: rowsFor(vs => minorityVoters(vs.filter(v => v.vote_type === 'runoff'))) },
+    { label: '2回目決戦',    cells: rowsFor(vs => candidates(vs.filter(v => v.vote_type === 'runoff2'))) },
+  ]
+
+  // ── 一画面に収める（横幅・高さに合わせて自動縮小。最小50%）─────────────
+  const outerRef = useRef<HTMLDivElement>(null)
+  const innerRef = useRef<HTMLDivElement>(null)
+  const [scale,  setScale]  = useState(1)
+  const [innerH, setInnerH] = useState(0)
+
+  useLayoutEffect(() => {
+    const fit = () => {
+      const o = outerRef.current
+      const i = innerRef.current
+      if (!o || !i) return
+      const w = i.scrollWidth
+      const h = i.scrollHeight
+      if (!w || !h) return
+      const s = Math.max(0.5, Math.min(1, o.clientWidth / w, (window.innerHeight - 140) / h))
+      setScale(s)
+      setInnerH(h)
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    if (outerRef.current) ro.observe(outerRef.current)
+    if (innerRef.current) ro.observe(innerRef.current)
+    window.addEventListener('resize', fit)
+    return () => { ro.disconnect(); window.removeEventListener('resize', fit) }
+  })
+
+  // 通常投票がある日だけ右側に並べる
+  const voteDays = days.filter(d => (votesByDay[d] ?? []).some(v => v.vote_type === 'normal'))
+
+  return (
+    <div className="card" style={{ padding: 8 }}>
+      <div ref={outerRef} style={{ width: '100%', height: innerH ? innerH * scale : undefined, overflow: 'hidden' }}>
+        <div
+          ref={innerRef}
+          style={{
+            display: 'flex', gap: 16, alignItems: 'flex-start',
+            width: 'max-content',
+            transform: `scale(${scale})`, transformOrigin: 'top left',
+          }}
+        >
+          {/* 左：CO状況 ＋ 決選の3行 ＋ 吊り・噛み・護衛・霊結果 */}
+          <div>
+            <CoStatusTable
+              participants={participants}
+              coEvents={coEvents.filter(c => c.co_day != null)}
+              seerResults={seerResults.filter(r => r.disclosed_day != null)}
+              mediumResults={mediumResults.filter(r => r.disclosed_day != null)}
+              knightGuards={knightGuards.filter(g => g.disclosed_day != null)}
+              isFake={isFake}
+              nightKills={nightKills}
+            />
+            <div style={{ marginTop: 8 }}>
+              <ExecutionKillTable
+                participants={participants}
+                executions={executions}
+                nightKills={nightKills}
+                knightGuards={knightGuards}
+                coEvents={coEvents}
+                mediumResults={mediumResults}
+                maxDay={maxDay}
+                viewDay={maxDay + 1}   // 全日分を見せる（噛み・護衛は「前日まで」なので +1）
+                topRows={topRows}
+              />
+            </div>
+          </div>
+
+          {/* 右：通常投票の履歴（上から1日目、2日目、…。多ければ右の列へ） */}
+          <div style={{
+            display: 'grid',
+            gridAutoFlow: 'column',   // 上から下へ順に並べ、下まで来たら右の列へ
+            gridTemplateRows: `repeat(${Math.max(1, Math.ceil(voteDays.length / 2))}, max-content)`,
+            gap: '10px 16px',
+          }}>
+            {voteDays.map(d => (
+              <VoteMatrix
+                key={d}
+                participants={participants}
+                votes={(votesByDay[d] ?? []).filter(v => v.vote_type === 'normal')}
+                label={`${d}日目`}
+                showVoteOrder={d === 1}
+                compact
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

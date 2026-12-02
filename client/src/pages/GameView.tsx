@@ -4,110 +4,9 @@ import { api } from '../api'
 import type { Game, Participant, Vote, Execution, NightKill, CoEvent, SeerResult, MediumResult, KnightGuard } from '../types'
 import CoStatusTable from './CoStatusTable'
 import ExecutionKillTable from './ExecutionKillTable'
+import VoteMatrix from './VoteMatrixView'
+import SheetView from './SheetView'
 
-
-// ── 投票マトリクス ────────────────────────────────────────────────
-type VoteMatrixProps = {
-  participants: Participant[]
-  votes:        Vote[]
-  label:        string | null
-  showVoteOrder: boolean
-}
-function VoteMatrix({ participants, votes, label, showVoteOrder }: VoteMatrixProps) {
-  const sorted = [...participants].sort(
-    (a, b) => (a.participant_number ?? 999) - (b.participant_number ?? 999)
-  )
-
-  const getNum = (id: number) =>
-    participants.find(p => p.id === id)?.participant_number ?? '?'
-
-  const getVotesReceived = (participantId: number) =>
-    votes
-      .filter(v => v.target_id === participantId)
-      .sort((a, b) => {
-        const ao = a.receive_order ?? 99999
-        const bo = b.receive_order ?? 99999
-        return ao !== bo ? ao - bo : (a.id ?? 0) - (b.id ?? 0)
-      })
-
-  const getVoteOrder = (participantId: number) =>
-    votes.find(v => v.voter_id === participantId)?.vote_order ?? ''
-
-  const maxReceived = Math.max(
-    1,
-    ...sorted.map(p => getVotesReceived(p.id).length)
-  )
-
-  const cell  = { border: '1px solid #bbb', width: 32, height: 26,
-                  textAlign: 'center', fontSize: 12, padding: 0 }
-  const label2 = { ...cell, fontWeight: 'bold',
-                  borderTop: '2px solid #555', background: '#f5f5f5' }
-
-
-
-  
-  return (
-    <div style={{ marginBottom: 20 }}>
-      {label && (
-        <div style={{ fontSize: 13, fontWeight: 'bold', marginBottom: 4 }}>
-          {label}
-        </div>
-      )}
-      <div style={{ overflowX: 'auto' }}>
-        <table style={{ borderCollapse: 'collapse' }}>
-          <tbody>
-            {/* 上エリア：下詰めで受票者番号 */}
-            {Array.from({ length: maxReceived }, (_, rowFromTop) => {
-              const slotIndex = maxReceived - 1 - rowFromTop
-              // ラベル行の直上が1人目、そこから数えて5人目・10人目…の位置に太線を入れる
-              const thickTop = (slotIndex + 1) % 5 === 0
-                ? { borderTop: '3px solid #555' }
-                : {}
-              return (
-                <tr key={`u${rowFromTop}`}>
-                  {sorted.map(p => {
-                    const received = getVotesReceived(p.id)
-                    const vote = slotIndex < received.length
-                      ? received[slotIndex] : null
-                    return (
-                                            <td key={p.id} style={{
-                        ...cell,
-                        ...thickTop,
-                        ...(vote?.is_discard ? { background: '#ddd' } : {}),
-                      }}>
-                        {vote ? getNum(vote.voter_id) : ''}
-                      </td>
-                    )
-                  })}
-                </tr>
-              )
-            })}
-
-            {/* ラベル行：参加者番号 */}
-            <tr>
-              {sorted.map(p => (
-                <td key={p.id} style={label2}>
-                  {p.participant_number ?? '?'}
-                </td>
-              ))}
-            </tr>
-
-            {/* 最下行：vote_order（2日目以降は自然と空欄） */}
-            {showVoteOrder && (
-  <tr>
-    {sorted.map(p => (
-      <td key={p.id} style={{ ...cell, color: '#666' }}>
-        {getVoteOrder(p.id)}
-      </td>
-    ))}
-  </tr>
-)}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  )
-}
 
 // ── メインページ ──────────────────────────────────────────────────
 export default function GameView() {
@@ -125,6 +24,7 @@ const [mediumResults, setMediumResults] = useState<MediumResult[]>([])
 const [knightGuards,  setKnightGuards] = useState<KnightGuard[]>([])
 const [coViewMode,    setCoViewMode]   = useState<'list' | 'table'>('table')
 const [execKillViewMode, setExecKillViewMode] = useState<'list' | 'table'>('table')
+const [sheetMode,    setSheetMode]    = useState(false)   // 紙面風表示
   
 
    useEffect(() => {
@@ -192,6 +92,13 @@ const [execKillViewMode, setExecKillViewMode] = useState<'list' | 'table'>('tabl
         >
           {showNames ? '名前を隠す' : '名前を表示'}
         </button>
+        <button
+          className="secondary"
+          style={{ fontSize: 12, padding: '2px 10px' }}
+          onClick={() => setSheetMode(v => !v)}
+        >
+          {sheetMode ? '通常表示に戻す' : '📋 紙面風表示'}
+        </button>
       </div>
 
       {/* 試合情報 */}
@@ -205,6 +112,23 @@ const [execKillViewMode, setExecKillViewMode] = useState<'list' | 'table'>('tabl
         </div>
       )}
 
+      {/* 紙面風表示（全日分を一画面に） */}
+      {sheetMode && (
+        <SheetView
+          gameId={id ?? ''}
+          participants={participants}
+          executions={executions}
+          nightKills={nightKills}
+          coEvents={coEvents}
+          seerResults={seerResults}
+          mediumResults={mediumResults}
+          knightGuards={knightGuards}
+          isFake={isFake}
+        />
+      )}
+
+      {/* 通常表示（日付選択〜投票）：紙面風表示のときは隠す */}
+      {!sheetMode && (<>
       {/* 日付選択 */}
       <div className="card">
         <h2>日付選択</h2>
@@ -491,6 +415,7 @@ const [execKillViewMode, setExecKillViewMode] = useState<'list' | 'table'>('tabl
           </>
         )}
       </div>
+      </>)}
     </div>
   )
 }
