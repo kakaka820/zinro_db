@@ -162,11 +162,13 @@ if (slot.role === '霊媒師') {
 }
 
   if (slot.role === '騎士') {
+    // 護衛先は、GJ（護衛成功）が起きた場合だけ表示する。
+    // 護衛しただけでは表示しない（GJなら「その日付を丸数字」で出す）。
     return knightGuards
-      .filter(g => g.knight_participant_id === ownerId && g.target_participant_id === p.id)
+      .filter(g => g.knight_participant_id === ownerId && g.target_participant_id === p.id && g.is_gj)
       .sort((a, b) => a.day_number - b.day_number)
       .map(g => ({
-        label:   g.is_gj ? circled(g.day_number) : `${g.day_number}`,
+        label:   circled(g.day_number),
         isBlack: false,
       }))
   }
