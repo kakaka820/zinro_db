@@ -24,7 +24,7 @@ const [mediumResults, setMediumResults] = useState<MediumResult[]>([])
 const [knightGuards,  setKnightGuards] = useState<KnightGuard[]>([])
 const [coViewMode,    setCoViewMode]   = useState<'list' | 'table'>('table')
 const [execKillViewMode, setExecKillViewMode] = useState<'list' | 'table'>('table')
-const [sheetMode,    setSheetMode]    = useState(false)   // 一面表示
+const [sheetMode,    setSheetMode]    = useState(false)   // 一画面表示
   
 
    useEffect(() => {
@@ -97,7 +97,7 @@ const [sheetMode,    setSheetMode]    = useState(false)   // 一面表示
           style={{ fontSize: 12, padding: '2px 10px' }}
           onClick={() => setSheetMode(v => !v)}
         >
-          {sheetMode ? '通常表示に戻す' : '一面表示'}
+          {sheetMode ? '通常表示に戻す' : '一画面表示'}
         </button>
       </div>
 
@@ -112,7 +112,7 @@ const [sheetMode,    setSheetMode]    = useState(false)   // 一面表示
         </div>
       )}
 
-      {/* 一面表示（全日分を一画面に） */}
+      {/* 一画面表示（全日分を一画面に） */}
       {sheetMode && (
         <SheetView
           gameId={id ?? ''}
@@ -127,7 +127,7 @@ const [sheetMode,    setSheetMode]    = useState(false)   // 一面表示
         />
       )}
 
-      {/* 通常表示（日付選択〜投票）：一面表示のときは隠す */}
+      {/* 通常表示（日付選択〜投票）：一画面表示のときは隠す */}
       {!sheetMode && (<>
       {/* 日付選択 */}
       <div className="card">
