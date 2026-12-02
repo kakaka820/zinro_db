@@ -42,10 +42,11 @@ export default function Players() {
           {cleaning ? '整理中…' : '孤立プレイヤーを整理'}
         </button>
       </div>
-      <form onSubmit={add}>
+      /* 個別にプレイヤーを追加することはもうなさそうなので、コメントアウト処理 */
+            {/* <form onSubmit={add}>
         <input value={name} onChange={e => setName(e.target.value)} placeholder="名前" required />
         <button type="submit">追加</button>
-      </form>
+      </form> */}
       <table>
         <thead><tr><th>ID</th><th>名前</th></tr></thead>
         <tbody>
