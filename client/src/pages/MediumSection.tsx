@@ -100,8 +100,9 @@ useEffect(() => {
       const target = participants.find(p => p.id === execution.participant_id)
       if (!target) continue
 
-      // 結果判定：狼陣営なら黒、それ以外は白
-      const result: 'white' | 'black' = target.team === 'wolf' ? 'black' : 'white'
+      // 結果判定：役職が「人狼」なら黒、それ以外（狂人含む）は白
+// ※ team（陣営）ではなく役職名で判定する。狂人は人狼陣営だが霊媒・占いでは白。
+const result: 'white' | 'black' = target.role_name === '人狼' ? 'black' : 'white'
 
       try {
         await mediumResultsApi.add({
