@@ -7,7 +7,7 @@ import CoStatusTable from './CoStatusTable'
 import ExecutionKillTable from './ExecutionKillTable'
 import VoteMatrix from './VoteMatrixView'
 
-// ── 一画面表示 ────────────────────────────────────────────────────
+// ── 紙面風表示 ────────────────────────────────────────────────────
 // 記録用紙のように、全日分を一画面にまとめて見るための読み取り専用ビュー。
 //   左：CO状況 → 決戦対象/少数側投票者/2回目決戦 → 吊り・噛み・護衛・霊結果
 //   右：通常投票の履歴（1日目、2日目、…）
@@ -159,27 +159,29 @@ export default function SheetView({
               nightKills={nightKills}
             />
             <div style={{ marginTop: 8, display: 'flex', gap: 16, alignItems: 'flex-start' }}>
-              <ExecutionKillTable
-                participants={participants}
-                executions={executions}
-                nightKills={nightKills}
-                knightGuards={knightGuards}
-                coEvents={coEvents}
-                mediumResults={mediumResults}
-                maxDay={maxDay}
-                viewDay={maxDay + 1}   // 全日分を見せる（噛み・護衛は「前日まで」なので +1）
-                topRows={topRows}
-              />
+              <div style={{ flex: 'none' }}>
+                <ExecutionKillTable
+                  participants={participants}
+                  executions={executions}
+                  nightKills={nightKills}
+                  knightGuards={knightGuards}
+                  coEvents={coEvents}
+                  mediumResults={mediumResults}
+                  maxDay={maxDay}
+                  viewDay={maxDay + 1}   // 全日分を見せる（噛み・護衛は「前日まで」なので +1）
+                  topRows={topRows}
+                />
+              </div>
 
               {/* 役職一覧：吊り・噛み表の右の空きスペースに、1人1行で出す */}
-              <table style={{ borderCollapse: 'collapse' }}>
+              <table style={{ borderCollapse: 'collapse', width: 'auto', margin: 0, flex: 'none' }}>
                 <tbody>
                   {roleLines.map(p => (
                     <tr key={p.id}>
-                      <td style={{ border: '1px solid #bbb', padding: '3px 10px', fontSize: 12, fontWeight: 'bold', background: '#fafafa', whiteSpace: 'nowrap' }}>
+                      <td style={{ border: '1px solid #bbb', padding: '2px 6px', fontSize: 11, fontWeight: 'bold', background: '#fafafa', whiteSpace: 'nowrap' }}>
                         {p.role_name}
                       </td>
-                      <td style={{ border: '1px solid #bbb', padding: '3px 10px', fontSize: 12, textAlign: 'center', minWidth: 28 }}>
+                      <td style={{ border: '1px solid #bbb', padding: '2px 6px', fontSize: 11, textAlign: 'center' }}>
                         {p.participant_number ?? '?'}
                       </td>
                     </tr>
