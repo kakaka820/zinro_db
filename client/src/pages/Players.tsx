@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import { api } from '../api'
 import type { Player } from '../types' 
 
@@ -49,7 +50,7 @@ export default function Players() {
         <thead><tr><th>ID</th><th>名前</th></tr></thead>
         <tbody>
           {players.map(p => (
-            <tr key={p.id}><td>{p.id}</td><td>{p.name}</td></tr>
+            <tr key={p.id}><td>{p.id}</td><td><Link to={`/players/${p.id}`}>{p.name}</Link></td></tr>
           ))}
         </tbody>
       </table>
