@@ -51,5 +51,25 @@ export default (pool: DbPool) => {
     }
   });
 
+  // プレイヤーの参加試合一覧（逆引き）
+  // そのプレイヤーが参加した試合と、その試合での番号・役職を、新しい試合から順に返す。
+  router.get('/:id/games', async (req: Request, res: Response): Promise<void> => {
+    try {
+      const result = await pool.query(
+        `SELECT g.id, g.played_at, g.result, g.notes,
+                gp.participant_number, r.name AS role_name
+         FROM game_participants gp
+         JOIN games g ON g.id = gp.game_id
+         LEFT JOIN roles r ON r.id = gp.role_id
+         WHERE gp.player_id = $1
+         ORDER BY g.played_at DESC, g.id DESC`,
+        [req.params.id]
+      );
+      res.json(result.rows);
+    } catch (err) {
+      res.status(500).json({ error: (err as Error).message });
+    }
+  });
+
   return router;
 };
