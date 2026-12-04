@@ -1,10 +1,13 @@
 import express, { Request, Response } from 'express';
  import type { DbPool } from '../db';
  import { Participant } from '../types/db';
+ import { asyncHandler } from '../asyncHandler';
+
+
  const router = express.Router();
 export default (pool: DbPool) => {
   // 試合ごとの参加者一覧
-  router.get('/game/:gameId', async (req: Request, res: Response): Promise<void> => {
+  router.get('/game/:gameId', asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const result = await pool.query(
       `SELECT gp.*, p.name as player_name, r.name as role_name, r.team
        FROM game_participants gp
@@ -14,10 +17,10 @@ export default (pool: DbPool) => {
       [req.params.gameId]
     );
     res.json(result.rows);
-  });
+  }));
 
    // 参加者登録
-  router.post('/', async (req: Request, res: Response): Promise<void> => {
+  router.post('/', asyncHandler(async (req: Request, res: Response): Promise<void> => {
      const { game_id, player_id, role_id, survived, participant_number }
   : { game_id: number; player_id: number; role_id?: number; survived?: boolean; participant_number?: number }
   = req.body;
@@ -26,10 +29,10 @@ const result = await pool.query(
   [game_id, player_id, role_id ?? null, survived ?? false, participant_number ?? null]
 );
     res.json(result.rows[0]);
-  });
+  }));
 
   // 参加者削除
-router.delete('/:id', async (req: Request, res: Response): Promise<void> => {
+router.delete('/:id', asyncHandler(async (req: Request, res: Response): Promise<void> => {
   const existing = await pool.query<{ player_id: number }>(
     'SELECT player_id FROM game_participants WHERE id = $1',
     [req.params.id]
@@ -49,7 +52,7 @@ router.delete('/:id', async (req: Request, res: Response): Promise<void> => {
   }
 
   res.json({ success: true });
-});
+}));
 
   // 参加者更新
 router.put('/:id', async (req: Request, res: Response): Promise<void> => {
