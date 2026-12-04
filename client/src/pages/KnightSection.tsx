@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { knightGuardsApi } from '../api'
 import type { Participant, CoEvent, KnightGuard } from '../types'
+import { findParticipant } from '../lib/participants'
 
 type Props = {
   gameId: string | number
@@ -54,14 +55,7 @@ export default function KnightSection({
     setKnightDay(maxDay + 1)
   }, [knights])
 
-  const resolve = (input: string) => {
-    const trimmed = input.trim()
-    if (!trimmed) return null
-    const num = parseInt(trimmed, 10)
-    if (!isNaN(num) && String(num) === trimmed)
-      return participants.find(p => p.participant_number === num) ?? null
-    return participants.find(p => p.player_name === trimmed) ?? null
-  }
+    const resolve = (input: string) => findParticipant(participants, input)
 
   const addKnightGuard = async (e: React.FormEvent) => {
     e.preventDefault()
