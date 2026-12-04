@@ -11,6 +11,9 @@ type Props = {
   onRefresh: () => void
 }
  
+ 
+type CoTiming = 'runoff' | 'testament' | ''
+
 export default function CoEventSection({
   gameId, participants, roles, coEvents, isFake, onRefresh,
 }: Props) {
@@ -18,8 +21,8 @@ export default function CoEventSection({
   const [coParticipantId, setCoParticipantId] = useState('')
   const [coClaimedRoleId, setCoClaimedRoleId] = useState('')
   const [coDay,           setCoDay]           = useState(1)
-const [coTiming,     setCoTiming]     = useState<'runoff' | 'testament' | ''>('')
-const [editCoTiming, setEditCoTiming] = useState<'runoff' | 'testament' | ''>('')
+const [coTiming,     setCoTiming]     = useState<CoTiming>('')
+const [editCoTiming, setEditCoTiming] = useState<CoTiming>('')
  
   // ── インライン編集 ──
   const [editingCoId,       setEditingCoId]       = useState<number | null>(null)
@@ -90,7 +93,7 @@ const [editCoTiming, setEditCoTiming] = useState<'runoff' | 'testament' | ''>(''
             onChange={e => setCoDay(Number(e.target.value))}
             style={{ width: 60 }} />
         </label>
-<select value={coTiming} onChange={e => setCoTiming(e.target.value as any)}>
+<select value={coTiming} onChange={e => setCoTiming(e.target.value as CoTiming)}>
   <option value="">通常CO</option>
   <option value="runoff">投票時CO</option>
   <option value="testament">遺言CO</option>
@@ -120,7 +123,7 @@ const [editCoTiming, setEditCoTiming] = useState<'runoff' | 'testament' | ''>(''
                     <input type="number" min="1" value={editCoDay}
                       onChange={e => setEditCoDay(e.target.value)}
                       placeholder="未COは空欄" style={{ width: 80 }} />
-                   <select value={editCoTiming} onChange={e => setEditCoTiming(e.target.value as any)}>
+                   <select value={editCoTiming} onChange={e => setEditCoTiming(e.target.value as CoTiming)}>
                         <option value="">通常CO</option>
                         <option value="runoff">投票時CO</option>
                         <option value="testament">遺言CO</option>
@@ -151,7 +154,7 @@ const [editCoTiming, setEditCoTiming] = useState<'runoff' | 'testament' | ''>(''
                         setEditingCoId(co.id)
                         setEditCoClaimedRole(String(co.claimed_role_id))
                         setEditCoDay(co.co_day != null ? String(co.co_day) : '')
-                        setEditCoTiming((co.co_timing ?? '') as any)
+                        setEditCoTiming((co.co_timing ?? '') as CoTiming)
                       }}>編集</button>
                       <button className="secondary" onClick={async () => {
                         await coEventsApi.del(co.id)
