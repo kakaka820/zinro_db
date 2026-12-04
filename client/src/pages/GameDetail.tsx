@@ -186,7 +186,7 @@ const goToNextDay = async () => {
             nightKills={nightKills}
             votes={votes}
             onRefresh={loadVotes}
-            draftIsRunoff={draftExecutionType === 'runoff_execution'}
+            draftExecutionType={draftExecutionType}
           />
  
  
