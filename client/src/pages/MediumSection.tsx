@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import { mediumResultsApi } from '../api'
 import type { Participant, CoEvent, MediumResult, Execution, NightKill } from '../types'
+import { findParticipant } from '../lib/participants'
+
 
 type Props = {
   gameId: string | number
@@ -133,14 +135,8 @@ const result: 'white' | 'black' = target.role_name === '人狼' ? 'black' : 'whi
 }, [executions, nightKills, mediumResults, participants])
 
 
-  const resolve = (input: string) => {
-    const trimmed = input.trim()
-    if (!trimmed) return null
-    const num = parseInt(trimmed, 10)
-    if (!isNaN(num) && String(num) === trimmed)
-      return participants.find(p => p.participant_number === num) ?? null
-    return participants.find(p => p.player_name === trimmed) ?? null
-  }
+  const resolve = (input: string) => findParticipant(participants, input)
+
 
   const addMediumResult = async (e: React.FormEvent) => {
     e.preventDefault()
