@@ -40,7 +40,7 @@ export default function PlayerGames() {
       {games && games.length > 0 && (
         <table>
           <thead>
-            <tr><th>試合</th><th>日付</th><th>結果</th><th>番号</th><th>役職</th><th>メモ</th></tr>
+            <tr><th>試合</th><th>日付</th><th>結果</th><th>シリーズ</th><th>番号</th><th>役職</th><th>メモ</th></tr>
           </thead>
           <tbody>
             {games.map(g => (
@@ -48,6 +48,7 @@ export default function PlayerGames() {
                 <td><Link to={`/games/${g.id}/view`}>#{g.id}</Link></td>
                 <td>{g.played_at?.slice(0, 10) ?? '—'}</td>
                 <td>{resultLabel(g.result)}</td>
+                <td>{g.series ?? '—'}</td>
                 <td>{g.participant_number ?? '—'}</td>
                 <td>{g.role_name ?? '—'}</td>
                 <td>{g.notes ?? '—'}</td>

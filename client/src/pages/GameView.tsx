@@ -107,6 +107,7 @@ const [sheetMode,    setSheetMode]    = useState(false)   // 一画面表示
           <table><tbody>
             <tr><th>日付</th><td>{game.played_at?.slice(0, 10) ?? '—'}</td></tr>
             <tr><th>結果</th><td>{resultLabel(game.result)}</td></tr>
+            <tr><th>シリーズ</th><td>{game.series ?? '—'}</td></tr>
             <tr><th>メモ</th><td>{game.notes ?? '—'}</td></tr>
           </tbody></table>
         </div>
