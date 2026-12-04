@@ -1,18 +1,19 @@
 import express, { Request, Response } from 'express';
  import type { DbPool } from '../db';
  import { Game } from '../types/db';
+ import { asyncHandler } from '../asyncHandler';
 
  const router = express.Router();
 
 export default (pool: DbPool) => {
   // 試合一覧
-router.get('/', async (req: Request, res: Response): Promise<void> => {
+router.get('/', asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const result = await pool.query('SELECT * FROM games ORDER BY played_at DESC');
     res.json(result.rows);
-  });
+  }));
 
   // 試合登録
-  router.post('/', async (req: Request, res: Response): Promise<void> => {
+    router.post('/', asyncHandler(async (req: Request, res: Response): Promise<void> => {
      const { played_at, result: gameResult, notes, series }:
        { played_at?: string; result?: string; notes?: string; series?: string } = req.body;
     const result = await pool.query(
@@ -20,7 +21,7 @@ router.get('/', async (req: Request, res: Response): Promise<void> => {
       [played_at || null, gameResult || null, notes || null, series?.trim() || null]
     );
     res.json(result.rows[0]);
-  });
+  }));
 
   // 試合更新（日付・結果・メモ・シリーズ）
   router.put('/:id', async (req: Request, res: Response): Promise<void> => {
