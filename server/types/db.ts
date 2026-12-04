@@ -18,6 +18,7 @@ export type Game = {
   played_at: string | null
   result: 'village_win' | 'wolf_win' | 'other' | null
   notes: string | null
+  series: string | null   // シリーズ名（○○村）。未設定は null
 }
 
 // 試合参加者（JOINした結果）
