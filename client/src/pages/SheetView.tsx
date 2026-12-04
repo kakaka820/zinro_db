@@ -55,6 +55,21 @@ export default function SheetView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameId, maxDay])
 
+
+
+// ── 何日目まで表示するか（null = 全部）─────────────────────────────
+  // 通常表示の「何日目」と同じルールで絞り込む：
+  //   CO・結果は N日目までに開示されたもの／吊りは N日目まで／噛み・護衛・霊結果は前日まで。
+  const [step, setStep] = useState<number | null>(null)
+  const stepDay = step == null ? null : Math.min(step, maxDay)   // 試合の日数を超えないように
+  const shownDay = stepDay ?? maxDay                              // 投票・決選行はこの日まで表示
+  const cut = stepDay ?? Infinity                                 // CO・結果の開示日の上限
+  const goPrev = () => setStep(stepDay == null ? maxDay : Math.max(1, stepDay - 1))
+  const goNext = () => setStep(stepDay == null ? null : stepDay >= maxDay ? null : stepDay + 1)
+
+
+  
+
   // ── 決選まわりの3行 ─────────────────────────────────────────────
   const num = (pid: number) =>
     participants.find(p => p.id === pid)?.participant_number ?? 0
@@ -151,8 +166,8 @@ export default function SheetView({
           <div>
             <CoStatusTable
               participants={participants}
-              coEvents={coEvents.filter(c => c.co_day != null)}
-              seerResults={seerResults.filter(r => r.disclosed_day != null)}
+              coEvents={coEvents.filter(c => c.co_day != null && c.co_day <= cut)}
+seerResults={seerResults.filter(r => r.disclosed_day != null && r.disclosed_day <= cut)}
               mediumResults={mediumResults.filter(r => r.disclosed_day != null)}
               knightGuards={knightGuards.filter(g => g.disclosed_day != null)}
               isFake={isFake}
@@ -168,7 +183,7 @@ export default function SheetView({
                   coEvents={coEvents}
                   mediumResults={mediumResults}
                   maxDay={maxDay}
-                  viewDay={maxDay + 1}   // 全日分を見せる（噛み・護衛は「前日まで」なので +1）
+                  viewDay={stepDay ?? maxDay + 1}  // 全日分を見せる（噛み・護衛は「前日まで」なので +1）
                   topRows={topRows}
                 />
               </div>
@@ -194,6 +209,7 @@ export default function SheetView({
           {/* 右：通常投票の履歴（上から1日目、2日目、…／1列／日付ラベルなし） */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {voteDays.map(d => (
+          <div key={d} style={{ visibility: d <= shownDay ? 'visible' : 'hidden' }}>
               <VoteMatrix
                 key={d}
                 participants={participants}
@@ -202,6 +218,7 @@ export default function SheetView({
                 showVoteOrder={d === 1}
                 compact
               />
+            </div>
             ))}
           </div>
         </div>
