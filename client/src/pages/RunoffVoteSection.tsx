@@ -24,7 +24,7 @@ export type RunoffVoteSectionHandle = {
 }
  
 const RunoffVoteSection = forwardRef<RunoffVoteSectionHandle, Props>(function RunoffVoteSection(
-  { gameId, participants, day, executions, nightKills, votes, onRefresh, draftIsRunoff }, ref
+  { gameId, participants, day, executions, nightKills, votes, onRefresh, draftExecutionType }, ref
 ) {
   const [runoffMatrix,  setRunoffMatrix]  = useState<Record<string, string[]>>({})
   const [runoff2Matrix, setRunoff2Matrix] = useState<Record<string, string[]>>({})
