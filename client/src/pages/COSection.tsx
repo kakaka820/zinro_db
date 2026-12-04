@@ -5,6 +5,8 @@ import SeerSection from './SeerSection'
 import MediumSection from './MediumSection'
 import KnightSection from './KnightSection'
 import type { Participant, Role, CoEvent, SeerResult, MediumResult, KnightGuard, Execution, NightKill } from '../types'
+import { isFakeCo } from '../lib/participants'
+
 
 type Props = {
   gameId: string | number
@@ -62,10 +64,7 @@ export default function COSection({ gameId, participants, roles }: Props) {
     })()
   }, [participants, roles])
 
-  const isFake = (co: CoEvent) => {
-    const p = participants.find(p => p.id === co.participant_id)
-    return p != null && String(p.role_id) !== String(co.claimed_role_id)
-  }
+    const isFake = (co: CoEvent) => isFakeCo(participants, co)
 
   const cosByRole = (roleName: string) =>
     coEvents.filter(co => co.claimed_role_name === roleName)
