@@ -56,7 +56,7 @@ export default (pool: DbPool) => {
   router.get('/:id/games', async (req: Request, res: Response): Promise<void> => {
     try {
       const result = await pool.query(
-        `SELECT g.id, g.played_at, g.result, g.notes,
+        `SELECT g.id, g.played_at, g.result, g.notes, g.series,
                 gp.participant_number, r.name AS role_name
          FROM game_participants gp
          JOIN games g ON g.id = gp.game_id

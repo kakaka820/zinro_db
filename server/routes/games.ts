@@ -13,23 +13,23 @@ router.get('/', async (req: Request, res: Response): Promise<void> => {
 
   // 試合登録
   router.post('/', async (req: Request, res: Response): Promise<void> => {
-     const { played_at, result: gameResult, notes }:
-       { played_at?: string; result?: string; notes?: string } = req.body;
+     const { played_at, result: gameResult, notes, series }:
+       { played_at?: string; result?: string; notes?: string; series?: string } = req.body;
     const result = await pool.query(
-      'INSERT INTO games (played_at, result, notes) VALUES ($1, $2, $3) RETURNING *',
-      [played_at || null, gameResult || null, notes || null]
+      'INSERT INTO games (played_at, result, notes, series) VALUES ($1, $2, $3, $4) RETURNING *',
+      [played_at || null, gameResult || null, notes || null, series?.trim() || null]
     );
     res.json(result.rows[0]);
   });
 
-  // 試合更新（日付・結果・メモ）
+  // 試合更新（日付・結果・メモ・シリーズ）
   router.put('/:id', async (req: Request, res: Response): Promise<void> => {
     try {
-      const { played_at, result: gameResult, notes }:
-        { played_at?: string; result?: string; notes?: string } = req.body;
+      const { played_at, result: gameResult, notes, series }:
+        { played_at?: string; result?: string; notes?: string; series?: string } = req.body;
       const result = await pool.query(
-        `UPDATE games SET played_at = $1, result = $2, notes = $3 WHERE id = $4 RETURNING *`,
-        [played_at || null, gameResult || null, notes || null, req.params.id]
+        `UPDATE games SET played_at = $1, result = $2, notes = $3, series = $4 WHERE id = $5 RETURNING *`,
+        [played_at || null, gameResult || null, notes || null, series?.trim() || null, req.params.id]
       );
       res.json(result.rows[0]);
     } catch (err) {
