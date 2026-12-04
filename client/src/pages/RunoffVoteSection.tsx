@@ -14,7 +14,7 @@ type Props = {
   nightKills:   NightKill[]
   votes:        Vote[]
   onRefresh:    () => void
-  draftIsRunoff?: boolean
+draftExecutionType?: string
 }
  
 // 「決選投票」の入力欄。吊り結果が「決選釣り」になった日にだけ、
@@ -45,9 +45,16 @@ const RunoffVoteSection = forwardRef<RunoffVoteSectionHandle, Props>(function Ru
 
   // 保存済みの吊り結果だけでなく、まだ保存前の下書き選択（プルダウン）が
   // 「決選吊り」になっている場合も表示対象に含める。
-  const hasRunoffExecution =
-    executions.some(e => e.day_number === day && e.execution_type === 'runoff_execution') ||
-    !!draftIsRunoff
+  const RUNOFF_TYPES    = ['runoff_execution', 'random', 'none']   // 決選投票欄を出す吊り種別
+const TIE_BREAK_TYPES = ['random', 'none']                       // 2回目決選まで行った可能性が高い吊り種別
+
+const hasRunoffExecution =
+  executions.some(e => e.day_number === day && RUNOFF_TYPES.includes(e.execution_type)) ||
+  RUNOFF_TYPES.includes(draftExecutionType ?? '')
+
+const isTieBreak =
+  executions.some(e => e.day_number === day && TIE_BREAK_TYPES.includes(e.execution_type)) ||
+  TIE_BREAK_TYPES.includes(draftExecutionType ?? '')
  
   // 「編集中(未保存の変更がある)かどうか」を追跡する。
   // 編集中でなければ votes が更新されるたびに何度でも復元してよい
@@ -167,7 +174,7 @@ useImperativeHandle(ref, () => ({
         voteOrderInput={{}}
         setVoteOrderInput={() => {}}
       />
-      {!showRunoff2 ? (
+{!(showRunoff2 || isTieBreak) ? (
         <button
           type="button" className="secondary"
           style={{ fontSize: 12, marginTop: 8 }}
