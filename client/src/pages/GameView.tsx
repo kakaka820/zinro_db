@@ -7,6 +7,7 @@ import ExecutionKillTable from './ExecutionKillTable'
 import VoteMatrix from './VoteMatrixView'
 import SheetView from './SheetView'
 import { isFakeCo } from '../lib/participants'
+import { resultLabel, execLabel } from '../lib/labels'
 
 
 // ── メインページ ──────────────────────────────────────────────────
@@ -62,16 +63,6 @@ const [sheetMode,    setSheetMode]    = useState(false)   // 一画面表示
     const isFake = (co: CoEvent) => isFakeCo(participants, co)
 
   
-  const execLabel = (type: string) =>
-    type === 'normal'             ? '通常吊り'
-    : type === 'random'           ? 'ランダム吊り'
-    : type === 'runoff_execution' ? '決選吊り'
-    : '吊りなし'
-
-  const resultLabel = (r: string) =>
-    r === 'village_win' ? '村勝利'
-    : r === 'wolf_win'  ? '人狼勝利'
-    : r === 'other'     ? 'その他' : '—'
 
   const normalVotes  = votes.filter(v => v.vote_type === 'normal')
   const runoffVotes  = votes.filter(v => v.vote_type === 'runoff')
