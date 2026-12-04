@@ -2,13 +2,9 @@ import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { api } from '../api'
 import type { Player, PlayerGame } from '../types'
+import { resultLabel } from '../lib/labels'
 
 // プレイヤーからの逆引き：そのプレイヤーが参加した村の一覧
-const resultLabel = (r: string | null) =>
-  r === 'village_win' ? '村勝利'
-  : r === 'wolf_win'  ? '人狼勝利'
-  : r === 'other'     ? 'その他' : '—'
-
 export default function PlayerGames() {
   const { id } = useParams<{ id: string }>()
   const [player,  setPlayer]  = useState<Player | null>(null)
