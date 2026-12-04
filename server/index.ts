@@ -1,5 +1,5 @@
 import 'dotenv/config';
- import express from 'express';
+ import express, { Request, Response, NextFunction } from 'express';
  import { createDbPool } from './db';
  import cors from 'cors';
  import playersRouter from './routes/players';
@@ -46,6 +46,12 @@ app.use('/players', playersRouter(pool));
  app.use('/seer-results', seerResultsRouter(pool));
  app.use('/medium-results', mediumResultsRouter(pool));
  app.use('/knight-guards', knightGuardsRouter(pool));
+
+// ルート内で拾われなかったエラーの共通応答（asyncHandler 経由で届く）
+app.use((err: Error, req: Request, res: Response, _next: NextFunction) => {
+  console.error(err);
+  res.status(500).json({ error: err.message });
+});
 
 const PORT = process.env.PORT || 3000;
 app.listen(Number(PORT), () => {
