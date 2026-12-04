@@ -2,6 +2,7 @@ import { useState, useEffect, forwardRef, useImperativeHandle } from 'react'
 import { api } from '../api'
 import type { Participant, Execution } from '../types'
 import { findParticipant } from '../lib/participants'
+import { execLabel } from '../lib/labels'
 
 type Props = {
   gameId:     string
@@ -148,12 +149,7 @@ useImperativeHandle(ref, () => ({
                   </>
                 ) : (
                   <>
-                    <td>
-                      {e.execution_type === 'normal'             ? '通常吊り'
-                        : e.execution_type === 'random'          ? 'ランダム吊り'
-                        : e.execution_type === 'runoff_execution' ? '決選吊り'
-                        : '吊りなし'}
-                    </td>
+                    <td>{execLabel(e.execution_type)}</td>
                     <td>{formatParticipant(participants.find(p => String(p.id) === String(e.participant_id)))}</td>
                     <td style={{ display: 'flex', gap: 4 }}>
                       <button className="secondary" onClick={() => startEdit(e)}>編集</button>
