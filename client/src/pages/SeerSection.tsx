@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { seerResultsApi } from '../api'
 import type { Participant, CoEvent, SeerResult } from '../types'
+import { findParticipant } from '../lib/participants'
 
 type Props = {
   gameId: string | number
@@ -57,14 +58,7 @@ const nextDay = maxDay + 1
    setSeerDisclosedDay(d => d || String(Math.max(real.co_day ?? 1, nextDay)))
   }, [seers])
 
-  const resolve = (input: string) => {
-    const trimmed = input.trim()
-    if (!trimmed) return null
-    const num = parseInt(trimmed, 10)
-    if (!isNaN(num) && String(num) === trimmed)
-      return participants.find(p => p.participant_number === num) ?? null
-    return participants.find(p => p.player_name === trimmed) ?? null
-  }
+  const resolve = (input: string) => findParticipant(participants, input)
 
   const addSeerResult = async (e: React.FormEvent) => {
     e.preventDefault()
