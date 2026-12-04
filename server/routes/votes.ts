@@ -109,7 +109,7 @@ router.post('/', async (req: Request, res: Response): Promise<void> => {
 });
 
 // 投票登録（複数まとめて・1トランザクション）
-router.post('/bulk', async (req: Request, res: Response): Promise<void> => {
+router.post('/bulk', asyncHandler(async (req: Request, res: Response): Promise<void> => {
   const { votes }: { votes: VoteInput[] } = req.body;
   if (!Array.isArray(votes) || votes.length === 0) {
     res.status(400).json({ error: 'votes は空でない配列で指定してください' });
@@ -128,11 +128,12 @@ router.post('/bulk', async (req: Request, res: Response): Promise<void> => {
   } finally {
     client.release();
   }
-});
+}));
 
+ 
 
  // 投票全置き換え（DELETE → 一括INSERT）
-router.post('/replace', async (req: Request, res: Response): Promise<void> => {
+router.post('/replace', asyncHandler(async (req: Request, res: Response): Promise<void> => {
   const { game_id, day_number, vote_type, votes: voteInputs }:
     { game_id: number; day_number: number; vote_type: string; votes: VoteInput[] } = req.body
 
@@ -172,7 +173,7 @@ router.post('/replace', async (req: Request, res: Response): Promise<void> => {
   } finally {
     client.release()
   }
-})
+}))
  
 
     // 捨て票フラグ更新
