@@ -1,12 +1,13 @@
 import express, { Request, Response } from 'express';
 import type { DbPool, QueryResult } from '../db';
  import { Vote } from '../types/db';
+ import { asyncHandler } from '../asyncHandler';
 
  const router = express.Router();
 
 export default (pool: DbPool) => {
   // 試合・日付ごとの投票一覧
-  router.get('/game/:gameId/day/:dayNumber', async (req: Request, res: Response): Promise<void> => {
+  router.get('/game/:gameId/day/:dayNumber', asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const result = await pool.query(
       `SELECT v.*, 
         voter.player_id as voter_player_id,
@@ -19,7 +20,7 @@ export default (pool: DbPool) => {
       [req.params.gameId, req.params.dayNumber]
     );
     res.json(result.rows);
-  });
+  }));
 
 // upsertVote() は pool（DbPool）からも client（DbClient、トランザクション中）からも
 // 呼べるように、共通する query() だけを持つ最小インターフェースとして定義する
@@ -175,14 +176,14 @@ router.post('/replace', async (req: Request, res: Response): Promise<void> => {
  
 
     // 捨て票フラグ更新
-  router.put('/:id', async (req: Request, res: Response): Promise<void> => {
+  router.put('/:id', asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const { is_discard }: { is_discard: boolean } = req.body;
     const result = await pool.query(
       `UPDATE votes SET is_discard = $1 WHERE id = $2 RETURNING *`,
       [is_discard, req.params.id]
     );
     res.json(result.rows[0]);
-  });
+  }));
 
   return router;
 };
