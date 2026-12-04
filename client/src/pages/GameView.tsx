@@ -6,6 +6,7 @@ import CoStatusTable from './CoStatusTable'
 import ExecutionKillTable from './ExecutionKillTable'
 import VoteMatrix from './VoteMatrixView'
 import SheetView from './SheetView'
+import { isFakeCo } from '../lib/participants'
 
 
 // ── メインページ ──────────────────────────────────────────────────
@@ -58,11 +59,9 @@ const [sheetMode,    setSheetMode]    = useState(false)   // 一画面表示
     pid ? `${getNum(pid)}. ${getName(pid)}` : '—'
 
 
-  const isFake = (co: CoEvent) => {
-   const p = participants.find(p => p.id === co.participant_id)
-   return p != null && p.role_name !== co.claimed_role_name
- }
+    const isFake = (co: CoEvent) => isFakeCo(participants, co)
 
+  
   const execLabel = (type: string) =>
     type === 'normal'             ? '通常吊り'
     : type === 'random'           ? 'ランダム吊り'
