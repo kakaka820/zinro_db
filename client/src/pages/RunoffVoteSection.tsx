@@ -2,7 +2,10 @@ import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 're
 import { api } from '../api'
 import VoteMatrixInput from './VoteMatrixInput'
 import type { Participant, Vote, Execution, NightKill } from '../types'
- 
+import { findParticipant } from '../lib/participants'
+
+
+
 type Props = {
   gameId:       string
   participants: Participant[]
@@ -87,13 +90,7 @@ const RunoffVoteSection = forwardRef<RunoffVoteSectionHandle, Props>(function Ru
     setRunoff2Matrix(updater)
   }
  
-  const resolveParticipant = (input: string) => {
-    const trimmed = input.trim()
-    const num = parseInt(trimmed, 10)
-    if (!isNaN(num) && String(num) === trimmed)
-      return participants.find(p => p.participant_number === num) ?? null
-    return participants.find(p => p.player_name === trimmed) ?? null
-  }
+    const resolveParticipant = (input: string) => findParticipant(participants, input)
  
   const makeSubmitter = (
     voteType: 'runoff' | 'runoff2',
