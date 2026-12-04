@@ -2,6 +2,8 @@
 import { useState, forwardRef, useImperativeHandle } from 'react'
 import { api } from '../api'
 import type { Participant, NightKill } from '../types'
+import { findParticipant } from '../lib/participants'
+
 
 type Props = {
   gameId:       string
@@ -25,15 +27,7 @@ const NightKillSection = forwardRef<NightKillSectionHandle, Props>(function Nigh
   const [editTargetId,setEditTargetId]= useState('')
   const [editIsGj,     setEditIsGj]   = useState(false)
 
-  const resolveParticipant = (input: string) => {
-    const trimmed = input.trim()
-    if (!trimmed) return null
-    const num = parseInt(trimmed, 10)
-    if (!isNaN(num) && String(num) === trimmed) {
-      return participants.find(p => p.participant_number === num) ?? null
-    }
-    return participants.find(p => p.player_name === trimmed) ?? null
-  }
+  const resolveParticipant = (input: string) => findParticipant(participants, input)
 
   // 「番号.名前」形式で表示する（GJ＝対象なしの場合はGJ表記）
   const formatParticipant = (p?: Participant | null) => {
