@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
 import type { Game } from '../types'  
-
+import { resultLabel } from '../lib/labels'
 
 
 export default function Games() {
@@ -183,7 +183,7 @@ export default function Games() {
                 <>
                   <td><Link to={`/games/${g.id}/view`}>{g.id}</Link></td>
                   <td>{g.played_at?.slice(0, 10)}</td>
-                  <td>{g.result ?? '—'}</td>
+                  <td>{resultLabel(g.result)}</td>
                   <td>
                     {g.series
                       ? <a href="#" onClick={e => { e.preventDefault(); setSeriesFilter(g.series!) }}>{g.series}</a>
