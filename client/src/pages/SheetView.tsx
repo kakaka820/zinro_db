@@ -94,7 +94,7 @@ export default function SheetView({
   }
 
   const rowsFor = (pick: (vs: Vote[]) => number[]) =>
-    days.map(d => pick(votesByDay[d] ?? []).join(' '))
+    days.map(d => d <= shownDay ? pick(votesByDay[d] ?? []).join(' ') : '')
 
   const topRows = [
     { label: '決戦対象',     cells: rowsFor(vs => candidates(vs.filter(v => v.vote_type === 'runoff'))) },
@@ -153,6 +153,23 @@ export default function SheetView({
 
   return (
     <div className="card" style={{ padding: 8 }}>
+{/* 日ごとに順番に見る：◀ 前の日 / 1日目… / 全部 / 次の日 ▶ */}
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 }}>
+        <button className="secondary" style={{ fontSize: 12, padding: '2px 10px' }}
+          onClick={goPrev} disabled={stepDay === 1}>◀ 前の日</button>
+        {days.map(d => (
+          <button key={d} className={stepDay === d ? undefined : 'secondary'}
+            style={{ fontSize: 12, padding: '2px 10px' }} onClick={() => setStep(d)}>
+            {d}日目
+          </button>
+        ))}
+        <button className={stepDay == null ? undefined : 'secondary'}
+          style={{ fontSize: 12, padding: '2px 10px' }} onClick={() => setStep(null)}>
+          全部
+        </button>
+        <button className="secondary" style={{ fontSize: 12, padding: '2px 10px' }}
+          onClick={goNext} disabled={stepDay == null}>次の日 ▶</button>
+      </div>
       <div ref={outerRef} style={{ width: '100%', height: innerH ? innerH * scale : undefined, overflow: 'hidden' }}>
         <div
           ref={innerRef}
@@ -168,8 +185,8 @@ export default function SheetView({
               participants={participants}
               coEvents={coEvents.filter(c => c.co_day != null && c.co_day <= cut)}
 seerResults={seerResults.filter(r => r.disclosed_day != null && r.disclosed_day <= cut)}
-              mediumResults={mediumResults.filter(r => r.disclosed_day != null)}
-              knightGuards={knightGuards.filter(g => g.disclosed_day != null)}
+              mediumResults={mediumResults.filter(r => r.disclosed_day != null && r.disclosed_day <= cut)}
+knightGuards={knightGuards.filter(g => g.disclosed_day != null && g.disclosed_day <= cut)}
               isFake={isFake}
               nightKills={nightKills}
             />
@@ -189,7 +206,7 @@ seerResults={seerResults.filter(r => r.disclosed_day != null && r.disclosed_day 
               </div>
 
               {/* 役職一覧：吊り・噛み表の右の空きスペースに、1人1行で出す */}
-              <table style={{ borderCollapse: 'collapse', width: 'auto', margin: 0, flex: 'none' }}>
+              <table style={{ borderCollapse: 'collapse', width: 'auto', margin: 0, flex: 'none', visibility: stepDay == null ? 'visible' : 'hidden' }}>
                 <tbody>
                   {roleLines.map(p => (
                     <tr key={p.id}>
