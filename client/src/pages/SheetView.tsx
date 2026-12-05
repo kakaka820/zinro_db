@@ -60,7 +60,7 @@ export default function SheetView({
 // ── 何日目まで表示するか（null = 全部）─────────────────────────────
   // 通常表示の「何日目」と同じルールで絞り込む：
   //   CO・結果は N日目までに開示されたもの／吊りは N日目まで／噛み・護衛・霊結果は前日まで。
-  const [step, setStep] = useState<number | null>(null)
+  const [step, setStep] = useState<number | null>(1)   // 最初は1日目から（null にすると「全部」から）
   const stepDay = step == null ? null : Math.min(step, maxDay)   // 試合の日数を超えないように
   const shownDay = stepDay ?? maxDay                              // 投票・決選行はこの日まで表示
   const cut = stepDay ?? Infinity                                 // CO・結果の開示日の上限
